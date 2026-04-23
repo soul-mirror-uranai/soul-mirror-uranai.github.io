@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0015">
+<title>🔮 魂の鏡 SOUL MIRROR | AI占い</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0a0015;color:#e8e0f0;font-family:'Hiragino Mincho ProN',serif;min-height:100vh;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#1a0035 0%,#0a0015 70%);z-index:0}
+.wrap{position:relative;z-index:1;max-width:500px;margin:0 auto;padding:0 16px 80px}
+.hdr{text-align:center;padding:28px 0 16px;border-bottom:1px solid rgba(212,175,55,.3);margin-bottom:16px}
+.hdr h1{font-size:22px;color:#d4af37;letter-spacing:3px;margin:6px 0 4px}
+.hdr p{color:#a090b0;font-size:11px;letter-spacing:2px}
+.tabs{display:flex;gap:5px;background:rgba(255,255,255,.03);border-radius:12px;padding:5px;margin-bottom:16px}
+.tab{flex:1;text-align:center;padding:9px 2px;border-radius:8px;cursor:pointer;font-size:10px;color:#a090b0;transition:.3s;line-height:1.4;touch-action:manipulation}
+.tab span{font-size:18px;display:block;margin-bottom:2px}
+.tab.on{background:linear-gradient(135deg,#7b2fbe,#5b0fa0);color:#fff;box-shadow:0 0 16px rgba(123,47,190,.5)}
+.sec{display:none}.sec.on{display:block}
+/* Chat */
+.chat{background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:14px;height:360px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg.u{flex-direction:row-reverse}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:linear-gradient(135deg,#7b2fbe,#5b0fa0)}
+.msg.u .av{background:linear-gradient(135deg,#d4af37,#a07020)}
+.bbl{max-width:78%;background:rgba(123,47,190,.25);border:1px solid rgba(123,47,190,.4);border-radius:0 14px 14px 14px;padding:9px 13px;font-size:13px;line-height:1.75}
+.msg.u .bbl{background:rgba(212,175,55,.15);border-color:rgba(212,175,55,.3);border-radius:14px 0 14px 14px}
+.bbl .hl{color:#d4af37;font-weight:700}
+.bbl .st{color:#f5d060}
+.qrs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.qr{background:rgba(123,47,190,.2);border:1px solid rgba(123,47,190,.4);border-radius:20px;padding:7px 13px;font-size:12px;cursor:pointer;color:#e8e0f0;transition:.2s;touch-action:manipulation}
+.cin-wrap{display:flex;gap:8px}
+.cin{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:24px;padding:11px 17px;color:#fff;font-size:16px;outline:none}
+.snd{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7b2fbe,#5b0fa0);border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+/* Tarot */
+.tgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}
+.tc{aspect-ratio:2/3;background:linear-gradient(135deg,#2d0a5e,#1a0035);border:2px solid rgba(212,175,55,.3);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;transition:.3s;touch-action:manipulation}
+.tc:hover,.tc:active{border-color:#d4af37;transform:translateY(-4px) scale(1.05)}
+.tres{display:none;background:linear-gradient(135deg,rgba(123,47,190,.3),rgba(212,175,55,.1));border:1px solid #d4af37;border-radius:16px;padding:20px;text-align:center;margin-top:14px}
+.tres.on{display:block;animation:fu .5s ease}
+/* Numerology */
+.ni{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:13px 15px;color:#fff;font-size:16px;outline:none;margin:7px 0}
+.nr{display:none;background:rgba(212,175,55,.08);border:1px solid #d4af37;border-radius:16px;padding:20px;text-align:center;margin-top:14px}
+.nr.on{display:block;animation:fu .5s ease}
+.lpn{font-size:54px;color:#d4af37}
+/* Zodiac */
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.zb{background:rgba(123,47,190,.15);border:1px solid rgba(123,47,190,.3);border-radius:12px;padding:11px 4px;text-align:center;cursor:pointer;transition:.3s;touch-action:manipulation}
+.zb span{font-size:21px;display:block}
+.zb small{font-size:9px;color:#a090b0;margin-top:3px;display:block}
+.zb.on,.zb:hover{background:rgba(123,47,190,.5);border-color:#a855f7;transform:scale(1.05)}
+.hr{display:none;background:linear-gradient(135deg,rgba(123,47,190,.2),rgba(0,188,212,.1));border:1px solid #a855f7;border-radius:16px;padding:18px;margin-top:14px}
+.hr.on{display:block;animation:fu .5s ease}
+/* Profile */
+.pav{width:88px;height:88px;border-radius:50%;margin:0 auto 12px;background:linear-gradient(135deg,#7b2fbe,#5b0fa0);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 0 28px rgba(123,47,190,.6)}
+.sl{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.3);border-radius:14px;padding:13px 15px;cursor:pointer;transition:.3s;text-decoration:none;color:#e8e0f0;margin-bottom:9px}
+.sl:hover{background:rgba(123,47,190,.3);border-color:#a855f7}
+/* CTA */
+.cta{background:linear-gradient(135deg,rgba(212,175,55,.15),rgba(123,47,190,.2));border:1px solid #d4af37;border-radius:16px;padding:20px;text-align:center;margin-top:16px}
+.cta h3{color:#d4af37;font-size:15px;margin-bottom:6px}
+.cta p{font-size:12px;color:#a090b0;line-height:1.7;margin-bottom:12px}
+.bg{display:block;width:100%;background:linear-gradient(135deg,#d4af37,#a07020);color:#1a0035;font-weight:700;font-size:14px;padding:13px;border-radius:30px;border:none;cursor:pointer;letter-spacing:1px;box-shadow:0 4px 18px rgba(212,175,55,.4);transition:.3s;touch-action:manipulation}
+.bg:hover{transform:translateY(-2px)}
+/* Bottom nav mobile */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(10,0,21,.97);border-top:1px solid rgba(212,175,55,.3);padding:8px 0;padding-bottom:max(8px,env(safe-area-inset-bottom));z-index:50;backdrop-filter:blur(20px)}
+.bnav-in{display:flex;justify-content:space-around;align-items:center;max-width:500px;margin:0 auto}
+.bi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;cursor:pointer;color:#a090b0;font-size:10px;min-width:54px;touch-action:manipulation}
+.bi span{font-size:22px}
+.bi.on{color:#d4af37}
+@media(max-width:480px){.bnav{display:block}.tabs{display:none}.wrap{padding:0 12px 90px}}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+</style></head><body>
+<div class="stars"></div>
+<div class="wrap">
+<div class="hdr"><div style="font-size:38px;filter:drop-shadow(0 0 12px #d4af37)">🌙</div><h1>SOUL MIRROR</h1><p>魂の鏡 | AI スピリチュアル占い</p></div>
+<div class="tabs">
+<div class="tab on" onclick="gt('chat')"><span>💬</span>AI相談</div>
+<div class="tab" onclick="gt('tarot')"><span>🃏</span>タロット</div>
+<div class="tab" onclick="gt('num')"><span>✨</span>数秘術</div>
+<div class="tab" onclick="gt('zod')"><span>⭐</span>星座</div>
+<div class="tab" onclick="gt('prof')"><span>🔮</span>占い師</div>
+</div>
+<!-- CHAT -->
+<div class="sec on" id="s-chat">
+<div class="chat" id="ca"></div>
+<div class="qrs">
+<span class="qr" onclick="sq('恋愛について相談したい')">💕 恋愛</span>
+<span class="qr" onclick="sq('仕事の方向性を見てほしい')">💼 仕事</span>
+<span class="qr" onclick="sq('今日の運勢を教えて')">🌟 運勢</span>
+<span class="qr" onclick="sq('人間関係で悩んでいる')">👥 人間関係</span>
+</div>
+<div class="cin-wrap">
+<input type="text" id="ci" class="cin" placeholder="なんでも聞いてください..." onkeydown="if(event.key==='Enter')sc()">
+<button class="snd" onclick="sc()">✨</button>
+</div>
+</div>
+<!-- TAROT -->
+<div class="sec" id="s-tarot">
+<div style="background:rgba(123,47,190,.15);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:18px;margin-bottom:14px">
+<div style="color:#d4af37;font-size:13px;font-weight:700;letter-spacing:2px;margin-bottom:10px">🃏 タロットカード占い</div>
+<p style="font-size:13px;color:#a090b0;line-height:1.7">心の中でテーマを思い浮かべながら、直感で1枚選んでください。</p>
+<div class="tgrid" id="tg"></div>
+<div class="tres" id="tr"><div id="te" style="font-size:48px"></div><div style="font-size:19px;color:#d4af37;font-weight:700;margin:8px 0 4px" id="tn"></div><div style="font-size:13px;line-height:1.8" id="tm"></div><button class="bg" style="margin-top:14px" onclick="rt()">🔮 もう一度引く</button></div>
+</div>
+<div class="cta"><h3>🌟 本格タロット鑑定</h3><p>過去・現在・未来の流れ、相手の気持ち、取るべき行動まで深く読み解きます。</p><button class="bg" onclick="om()">✨ 本格鑑定を申し込む<br><small style="font-size:11px;font-weight:400">¥980〜 / 今なら初回無料メッセージ</small></button></div>
+</div>
+<!-- NUMEROLOGY -->
+<div class="sec" id="s-num">
+<div style="background:rgba(123,47,190,.15);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:18px;margin-bottom:14px">
+<div style="color:#d4af37;font-size:13px;font-weight:700;letter-spacing:2px;margin-bottom:10px">✨ 数秘術 ライフパス診断</div>
+<p style="font-size:13px;color:#a090b0;line-height:1.7">生年月日から「魂の使命」を読み解きます。</p>
+<input type="date" id="bd" class="ni"><input type="text" id="un" class="ni" placeholder="お名前（任意）">
+<button class="bg" onclick="cn()">✨ 数秘術で鑑定する</button>
+<div class="nr" id="nr"><div style="font-size:12px;color:#a090b0;margin-bottom:6px">あなたのライフパスナンバーは</div><div class="lpn" id="ln"></div><div style="font-size:15px;color:#f5d060;margin:7px 0" id="lt"></div><div style="font-size:13px;line-height:1.8" id="lm"></div></div>
+</div>
+<div class="cta"><h3>🔮 魂の使命 完全鑑定</h3><p>カバラ数秘術を含む深層鑑定でこの世に生まれた理由が見えます。</p><button class="bg" onclick="om()">✨ 魂の使命鑑定を申し込む<br><small style="font-size:11px;font-weight:400">¥19,800</small></button></div>
+</div>
+<!-- ZODIAC -->
+<div class="sec" id="s-zod">
+<div style="background:rgba(123,47,190,.15);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:18px;margin-bottom:14px">
+<div style="color:#d4af37;font-size:13px;font-weight:700;letter-spacing:2px;margin-bottom:12px">⭐ 今日の星座運勢</div>
+<div class="zgrid" id="zg"></div>
+<div class="hr" id="hres"><div style="font-size:38px;text-align:center" id="hs"></div><div style="text-align:center;color:#a855f7;font-size:15px;margin:7px 0" id="ht"></div><div id="hb"></div><div id="hl" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"></div><div style="font-size:13px;line-height:1.9;margin-top:11px" id="hm"></div></div>
+</div>
+<div class="cta"><h3>💫 月間運勢レポート</h3><p>1ヶ月の流れを詳細に読み解きます。</p><button class="bg" onclick="om()">✨ 月間レポートを申し込む<br><small style="font-size:11px;font-weight:400">¥1,980/月</small></button></div>
+</div>
+<!-- PROFILE -->
+<div class="sec" id="s-prof">
+<div style="background:rgba(123,47,190,.15);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:18px;margin-bottom:14px">
+<div class="pav">🔮</div>
+<div style="text-align:center;font-size:18px;color:#d4af37;font-weight:700;letter-spacing:2px">SOUL MIRROR</div>
+<div style="text-align:center;font-size:12px;color:#a090b0;line-height:1.8;margin:8px 0 16px">タロット×星占い×数秘術で<br>あなたの本質を読み解く占い師🌙<br><span style="color:#d4af37">✦ 魂の本質を読み解く ✦</span></div>
+<div style="display:flex;gap:10px;margin:16px 0">
+<div style="flex:1;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;color:#d4af37;font-weight:700">500+</div><div style="font-size:10px;color:#a090b0;margin-top:2px">鑑定実績</div></div>
+<div style="flex:1;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;color:#d4af37;font-weight:700">4.9</div><div style="font-size:10px;color:#a090b0;margin-top:2px">満足度</div></div>
+<div style="flex:1;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;color:#d4af37;font-weight:700">3</div><div style="font-size:10px;color:#a090b0;margin-top:2px">占術</div></div>
+</div>
+</div>
+<div style="background:rgba(123,47,190,.15);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:18px;margin-bottom:14px">
+<div style="color:#d4af37;font-size:13px;font-weight:700;letter-spacing:2px;margin-bottom:12px">📲 SNS・お問い合わせ</div>
+<a class="sl" href="https://www.instagram.com/soul_mirror_uranai" target="_blank"><div style="font-size:26px;width:40px;text-align:center">📸</div><div style="flex:1"><div style="font-size:13px;font-weight:700;color:#d4af37">Instagram</div><div style="font-size:11px;color:#a090b0;margin-top:2px">@soul_mirror_uranai</div></div><div style="color:#a090b0;font-size:16px">›</div></a>
+<a class="sl" href="https://www.threads.net/@soul_mirror_uranai" target="_blank"><div style="font-size:26px;width:40px;text-align:center">🧵</div><div style="flex:1"><div style="font-size:13px;font-weight:700;color:#d4af37">Threads</div><div style="font-size:11px;color:#a090b0;margin-top:2px">@soul_mirror_uranai</div></div><div style="color:#a090b0;font-size:16px">›</div></a>
+<a class="sl" href="https://lin.ee/" target="_blank"><div style="font-size:26px;width:40px;text-align:center">💚</div><div style="flex:1"><div style="font-size:13px;font-weight:700;color:#d4af37">LINE公式</div><div style="font-size:11px;color:#a090b0;margin-top:2px">友だち追加で無料鑑定プレゼント</div></div><div style="color:#a090b0;font-size:16px">›</div></a>
+</div>
+<div class="cta"><h3>✨ 本格鑑定を申し込む</h3><p>完全オーダーメイドの本格鑑定。</p><div style="margin:10px 0;text-align:left">
+<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><span>ライト鑑定</span><span style="color:#d4af37;font-weight:700">¥980</span></div>
+<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><span>スタンダード <span style="background:#d4af37;color:#1a0035;font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700">人気</span></span><span style="color:#d4af37;font-weight:700">¥3,980</span></div>
+<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><span>プレミアム</span><span style="color:#d4af37;font-weight:700">¥9,800</span></div>
+<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:13px"><span>魂の使命 完全鑑定</span><span style="color:#d4af37;font-weight:700">¥19,800</span></div>
+</div><button class="bg" onclick="om()">✨ 鑑定を申し込む</button></div>
+</div>
+</div>
+<!-- Bottom nav -->
+<div class="bnav"><div class="bnav-in">
+<div class="bi on" id="bn-chat" onclick="gm('chat')"><span>💬</span>AI相談</div>
+<div class="bi" id="bn-tarot" onclick="gm('tarot')"><span>🃏</span>タロット</div>
+<div class="bi" id="bn-num" onclick="gm('num')"><span>✨</span>数秘術</div>
+<div class="bi" id="bn-zod" onclick="gm('zod')"><span>⭐</span>星座</div>
+<div class="bi" id="bn-prof" onclick="gm('prof')"><span>🔮</span>占い師</div>
+</div></div>
+<!-- Modal -->
+<div id="mo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)" onclick="if(event.target===this)cm()">
+<div style="background:linear-gradient(180deg,#1a003a,#0a0015);border:1px solid rgba(212,175,55,.3);border-radius:24px 24px 0 0;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;padding:28px 20px 40px">
+<div style="width:44px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin:0 auto 20px"></div>
+<div style="font-size:17px;color:#d4af37;font-weight:700;text-align:center;margin-bottom:4px">🔮 本格鑑定 お申し込み</div>
+<div style="font-size:12px;color:#a090b0;text-align:center;margin-bottom:20px">LINEまたはメールにてご連絡します</div>
+<div class="form-group" style="margin-bottom:14px"><label style="font-size:12px;color:#a090b0;display:block;margin-bottom:6px">お名前</label><input type="text" id="mn" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:12px 15px;color:#fff;font-size:16px;outline:none"></div>
+<div style="margin-bottom:14px"><label style="font-size:12px;color:#a090b0;display:block;margin-bottom:6px">連絡先（LINE ID or メール）</label><input type="text" id="mc" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:12px 15px;color:#fff;font-size:16px;outline:none" placeholder="line_id or email@mail.com"></div>
+<div style="margin-bottom:14px"><label style="font-size:12px;color:#a090b0;display:block;margin-bottom:6px">ご相談テーマ</label><select id="mt" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:12px 15px;color:#fff;font-size:16px;outline:none;appearance:none"><option value="">選んでください</option><option>💕 恋愛・復縁</option><option>💍 結婚・相性</option><option>💼 仕事・転職</option><option>🌟 魂の使命・人生</option><option>💰 金運・財運</option></select></div>
+<div style="margin-bottom:20px"><label style="font-size:12px;color:#a090b0;display:block;margin-bottom:6px">プラン</label>
+<div id="pls"></div></div>
+<div style="background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);border-radius:12px;padding:12px;font-size:12px;color:#a090b0;line-height:1.7;margin-bottom:16px">💳 お申し込み後、PayPay・クレカ・コンビニ払いなどのお支払いリンクをお送りします。入金確認後72時間以内に鑑定をお届けします。</div>
+<div id="mres" style="display:none;text-align:center;padding:20px 0"><div style="font-size:48px;margin-bottom:12px">✨</div><div style="font-size:18px;color:#d4af37;font-weight:700;margin-bottom:8px">お申し込み完了！</div><div style="font-size:13px;color:#a090b0;line-height:1.8">ご連絡先に24時間以内にご連絡します🌙</div></div>
+<div id="mform">
+<button class="bg" onclick="sub()">✨ 申し込む</button>
+<button style="display:block;width:100%;background:transparent;border:1px solid rgba(123,47,190,.5);border-radius:30px;padding:13px;color:#a090b0;font-size:14px;cursor:pointer;margin-top:10px" onclick="cm()">キャンセル</button>
+</div>
+</div></div>
+<script>
+const PLANS=[{n:'ライト鑑定',p:'¥980'},{n:'スタンダード',p:'¥3,980',pop:true},{n:'プレミアム',p:'¥9,800'},{n:'魂の使命完全鑑定',p:'¥19,800'}];
+const TAROT=[
+{e:'☀️',n:'太陽',m:'輝かしい成功と喜びが訪れます。自信を持って前進する時期。内なる光が周囲を照らし望む結果へと導かれるでしょう。'},
+{e:'🌙',n:'月',m:'直感が冴えている時期。表面に見えない真実が隠れているかもしれません。内なる声に耳を傾けてください。'},
+{e:'⭐',n:'星',m:'希望と夢の実現を示すカード。困難を乗り越えようやく光が見えてきました。今こそ夢に向かって一歩を踏み出す絶好のタイミングです。'},
+{e:'⚡',n:'塔',m:'大きな変化や転換点が訪れます。古いものを手放すことでより良いものが入ってくる準備が整っています。'},
+{e:'⚖️',n:'正義',m:'バランスと公正さのカード。あなたの行動は正しい方向に向かっています。冷静な判断が重要な鍵となります。'},
+{e:'🏆',n:'世界',m:'大きな完成と達成を意味します。長い旅の終わりと新しいサイクルの始まり。次のステージへの扉が開かれています。'},
+{e:'💫',n:'愚者',m:'新しい始まりと冒険の時。純粋な心で一歩を踏み出すことで宇宙が最善の道へと導いてくれます。'},
+{e:'🔮',n:'魔術師',m:'あなたには必要なすべての才能と資源が揃っています。今こそ行動に移す時。意志の力で望む現実を創り出せます。'},
+{e:'🌹',n:'女帝',m:'豊かさ愛創造性があふれる時期。恋愛運は特に好調。美しいものに囲まれた豊かな時間が訪れます。'},
+{e:'💪',n:'力',m:'真の強さとは内なる平和から生まれます。困難に直面していても乗り越える力があります。優しさと勇気で道が開けます。'},
+];
+const NUM={1:{t:'先駆者・リーダー',e:'👑',m:'生まれながらのリーダー。独立心が強く先頭に立って道を切り開く才能があります。'},2:{t:'平和の使者',e:'🕊️',m:'繊細な感受性と深い共感力を持つあなたは人々の橋渡し役として輝きます。'},3:{t:'創造者・表現者',e:'🎨',m:'喜びと創造性に満ちたあなたは世界に美と光をもたらす存在です。'},4:{t:'建設者・守護者',e:'🏛️',m:'安定と誠実さを体現するあなたは信頼の基盤を築く人です。'},5:{t:'冒険者・自由人',e:'🦋',m:'変化と自由を愛するあなたは多才で適応力抜群です。'},6:{t:'愛の奉仕者',e:'💗',m:'深い愛と責任感を持つあなたは周囲を癒し支える天性の力があります。'},7:{t:'探究者・賢者',e:'🔮',m:'深い洞察力と神秘への感受性を持つあなたは真実を探求する魂です。'},8:{t:'成功者・権力者',e:'💎',m:'パワーと豊かさの象徴。物質的な成功を現実化する力を持っています。'},9:{t:'完成者・博愛主義者',e:'🌍',m:'人類愛と深い知恵を持つ魂。多くの人に影響を与えるために生まれてきました。'},11:{t:'マスター・啓示者',e:'⚡',m:'マスターナンバー11。直感の塊で人々に光と気づきをもたらします。'},22:{t:'マスター・夢現人',e:'🌟',m:'マスターナンバー22。壮大なビジョンを現実に変える最強の数字です。'},33:{t:'マスター・愛の師',e:'💝',m:'マスターナンバー33。無条件の愛と慈悲の体現者です。'}};
+const ZOD=[{s:'♈',n:'牡羊座'},{s:'♉',n:'牡牛座'},{s:'♊',n:'双子座'},{s:'♋',n:'蟹座'},{s:'♌',n:'獅子座'},{s:'♍',n:'乙女座'},{s:'♎',n:'天秤座'},{s:'♏',n:'蠍座'},{s:'♐',n:'射手座'},{s:'♑',n:'山羊座'},{s:'♒',n:'水瓶座'},{s:'♓',n:'魚座'}];
+const HOR=[{lo:4,wo:3,lu:5,mo:3,msg:'今日は特別なエネルギーが流れています。直感に従って行動することで思いがけない幸運が舞い込むでしょう。',lc:'🔴レッド',ln:'8',li:'💎ルビー'},{lo:5,wo:4,lu:4,mo:5,msg:'豊かさのエネルギーに満ちた一日です。恋愛面では深い絆が結ばれる予感。経済運も上昇中です。',lc:'💚グリーン',ln:'3',li:'🌿翡翠'},{lo:3,wo:5,lu:3,mo:4,msg:'キャリアに光が当たる一日。才能と努力が正当に評価されるタイミングです。謙虚さの中に確かな自信を持って。',lc:'💙ブルー',ln:'7',li:'🔷ラピスラズリ'},{lo:4,wo:4,lu:5,mo:4,msg:'全方位で運気が上昇中。人間関係での嬉しい展開が期待できます。ポジティブな言葉が運を呼び込みます。',lc:'💛イエロー',ln:'1',li:'⭐シトリン'}];
+const AI={love:'💕 恋愛エネルギーを読み解きます...<br><br>今のあなたの周りには<span class="hl">金星のエネルギー</span>が強く働いています。今は<span class="hl">自分を磨く時期</span>。自分自身が満たされた状態になれば相手は自然と引き寄せられてきます。<div class="cta-inline" style="margin-top:10px;background:linear-gradient(135deg,rgba(212,175,55,.2),rgba(123,47,190,.2));border:1px solid #d4af37;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-size:12px;color:#d4af37;font-weight:700" onclick="om()">💕 恋愛鑑定を申し込む（¥980〜）</div>',
+work:'💼 キャリアエネルギーを読み解きます...<br><br>今の星の配置が示すのはあなたが<span class="hl">新しいステージへの扉の前</span>に立っているということ。今すべきことは「準備」よりも「行動」。<span class="st">✦ 今後3ヶ月で転機が訪れる可能性大</span>',
+luck:'🌟 <span class="hl">今日の運勢</span><br><br>総合運：★★★★☆<br>恋愛運：★★★★★<br>仕事運：★★★☆☆<br>金運：★★★★☆<br><br><span class="st">✦ ラッキーカラー：ゴールド　✦ ラッキーナンバー：7</span>',
+human:'👥 人間関係エネルギーを読み解きます...<br><br>今のあなたの周囲では<span class="hl">カルマの清算</span>が起きています。手放すべき関係と育てるべき関係を直感で見極めてください。<span class="st">✦ 魂レベルでつながる本当の仲間が現れる予兆があります</span>',
+def:['あなたがここに来たのは偶然ではありません🌙<br><br>宇宙のエネルギーがあなたのメッセージを受け取りました。今のあなたには<span class="hl">変容のエネルギー</span>が流れています。<br><span class="st">✦ より詳しい鑑定は「🔮 占い師」タブから</span>','深いところに真実が潜んでいますね🔮<br><br>今あなたの周囲では<span class="hl">新しい流れ</span>が生まれようとしています。<span class="st">✦ ラッキーカラー：パープル</span>','今のあなたには宇宙からのメッセージが届いています✨<br><br>今の宇宙エネルギーは<span class="hl">浄化と再生</span>のフェーズ。古いパターンを手放し新しい自分へと生まれ変わる絶好のタイミングです。']};
+function gt(id){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',['chat','tarot','num','zod','prof'][i]===id));document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on')}
+function gm(id){gt(id);document.querySelectorAll('.bi').forEach(b=>b.classList.remove('on'));const el=document.getElementById('bn-'+id);if(el)el.classList.add('on');window.scrollTo({top:0,behavior:'smooth'})}
+function am(role,html){const ca=document.getElementById('ca');const d=document.createElement('div');d.className='msg'+(role==='u'?' u':'');d.innerHTML=`<div class="av">${role==='a'?'🔮':'👤'}</div><div class="bbl">${html}</div>`;ca.appendChild(d);ca.scrollTop=ca.scrollHeight}
+function sc(){const ci=document.getElementById('ci');const t=ci.value.trim();if(!t)return;am('u',t);ci.value='';document.getElementById('qrs')&&(document.getElementById('qrs').style.display='none');const ty=document.createElement('div');ty.className='msg';ty.id='ty';ty.innerHTML='<div class="av">🔮</div><div class="bbl"><div style="display:flex;gap:4px;padding:5px 0"><div style="width:7px;height:7px;background:#a855f7;border-radius:50%;animation:bounce 1.2s ease infinite"></div><div style="width:7px;height:7px;background:#a855f7;border-radius:50%;animation:bounce 1.2s ease .2s infinite"></div><div style="width:7px;height:7px;background:#a855f7;border-radius:50%;animation:bounce 1.2s ease .4s infinite"></div></div></div>';document.getElementById('ca').appendChild(ty);document.getElementById('ca').scrollTop=9999;setTimeout(()=>{document.getElementById('ty')?.remove();const l=t.toLowerCase();let r;if(l.match(/恋愛|好き|彼|復縁|片思い/))r=AI.love;else if(l.match(/仕事|転職|キャリア/))r=AI.work;else if(l.match(/運勢|今日|運気/))r=AI.luck;else if(l.match(/人間関係|友|家族|職場/))r=AI.human;else r=AI.def[Math.floor(Math.random()*3)];am('a',r)},1200+Math.random()*800)}
+function sq(t){document.getElementById('ci').value=t;sc()}
+function initT(){const g=document.getElementById('tg');g.innerHTML='';for(let i=0;i<10;i++){const c=document.createElement('div');c.className='tc';c.innerHTML='<span style="color:rgba(212,175,55,.3)">✦</span>';c.onclick=()=>{document.querySelectorAll('.tc').forEach(x=>{x.onclick=null;x.style.cursor='default'});const d=TAROT[Math.floor(Math.random()*TAROT.length)];const rv=Math.random()>.7;c.innerHTML=`<span style="font-size:26px">${d.e}</span>`;c.style.borderColor='#d4af37';if(rv)c.style.transform='rotate(180deg)';document.getElementById('te').textContent=d.e;document.getElementById('tn').textContent=d.n+(rv?'（逆位置）':'（正位置）');document.getElementById('tm').textContent=d.m;const r=document.getElementById('tr');r.classList.add('on');r.scrollIntoView({behavior:'smooth',block:'nearest'})};g.appendChild(c)}}
+function rt(){document.getElementById('tr').classList.remove('on');initT()}
+function cn(){const bd=document.getElementById('bd').value;const un=document.getElementById('un').value;if(!bd){alert('生年月日を入力してください');return}let s=bd.replace(/-/g,'').split('').map(Number).reduce((a,b)=>a+b,0);let lp=s;if(![11,22,33].includes(lp)){while(lp>9)lp=String(lp).split('').map(Number).reduce((a,b)=>a+b,0)}const d=NUM[lp]||NUM[1];document.getElementById('ln').textContent=d.e+' '+lp;document.getElementById('lt').textContent=(un?un+'さんは ':'')+d.t;document.getElementById('lm').textContent=d.m;document.getElementById('nr').classList.add('on')}
+function initZ(){const g=document.getElementById('zg');ZOD.forEach((z,i)=>{const b=document.createElement('div');b.className='zb';b.innerHTML=`<span>${z.s}</span><small>${z.n}</small>`;b.onclick=()=>{document.querySelectorAll('.zb').forEach(x=>x.classList.remove('on'));b.classList.add('on');const h=HOR[(i+new Date().getDate())%HOR.length];document.getElementById('hs').textContent=z.s;document.getElementById('ht').textContent=z.n+' ｜ 今日の運勢';const bars=[{l:'恋愛運',v:h.lo,c:'linear-gradient(90deg,#ff69b4,#ff1493)'},{l:'仕事運',v:h.wo,c:'linear-gradient(90deg,#4169e1,#00bcd4)'},{l:'金運',v:h.mo,c:'linear-gradient(90deg,#d4af37,#ffd700)'},{l:'総合運',v:h.lu,c:'linear-gradient(90deg,#9b59b6,#a855f7)'}];document.getElementById('hb').innerHTML=bars.map(b=>`<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px"><span style="font-size:11px;color:#a090b0;width:48px;flex-shrink:0">${b.l}</span><div style="flex:1;height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden"><div style="height:100%;width:${b.v*20}%;background:${b.c};border-radius:4px"></div></div><span style="font-size:11px;color:#d4af37;width:58px;text-align:right">${'★'.repeat(b.v)}${'☆'.repeat(5-b.v)}</span></div>`).join('');document.getElementById('hl').innerHTML=`<div style="background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);border-radius:20px;padding:5px 11px;font-size:11px;color:#f5d060">${h.lc}</div><div style="background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);border-radius:20px;padding:5px 11px;font-size:11px;color:#f5d060">🎲 ${h.ln}</div><div style="background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);border-radius:20px;padding:5px 11px;font-size:11px;color:#f5d060">${h.li}</div>`;document.getElementById('hm').textContent=h.msg;document.getElementById('hres').classList.add('on');document.getElementById('hres').scrollIntoView({behavior:'smooth',block:'nearest'})};g.appendChild(b)})}
+function om(){const pl=document.getElementById('pls');pl.innerHTML=PLANS.map((p,i)=>`<div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.1);border-radius:13px;padding:12px 14px;cursor:pointer;transition:.2s;margin-bottom:8px" onclick="sp(this,${i})" id="pl${i}"><div style="font-size:22px">${['💌','📜','💎','🌟'][i]}</div><div style="flex:1"><div style="font-size:13px;font-weight:700">${p.n}${p.pop?'<span style="background:#a855f7;color:#fff;font-size:9px;padding:2px 6px;border-radius:8px;margin-left:5px">人気</span>':''}</div></div><div style="font-size:16px;color:#d4af37;font-weight:700">${p.p}</div></div>`).join('');document.getElementById('mres').style.display='none';document.getElementById('mform').style.display='block';document.getElementById('mo').style.display='flex'}
+function sp(el,i){document.querySelectorAll('[id^="pl"]').forEach(x=>{x.style.borderColor='rgba(255,255,255,.1)';x.style.background='rgba(255,255,255,.04)'});el.style.borderColor='#d4af37';el.style.background='rgba(212,175,55,.14)';window._sp=i}
+function cm(){document.getElementById('mo').style.display='none'}
+function sub(){const n=document.getElementById('mn').value.trim();const c=document.getElementById('mc').value.trim();const t=document.getElementById('mt').value;if(!n||!c||!t){alert('お名前・連絡先・テーマは必須です');return}document.getElementById('mform').style.display='none';document.getElementById('mres').style.display='block'}
+window.onload=()=>{setTimeout(()=>am('a','こんにちは✨ SOUL MIRRORへようこそ🌙<br><br>私はあなたの<span class="hl">魂の鏡</span>。タロット・星占い・数秘術を組み合わせて、あなたの本質と未来を読み解きます。<br><br>何について知りたいですか？<br><span class="st">✦ 恋愛　✦ 仕事　✦ 人間関係　✦ 人生の方向性</span>'),500);initT();initZ()};
+</script></body></html>
